@@ -30,37 +30,7 @@ import (
 	ctrl "sigs.k8s.io/controller-runtime"
 
 	controlplanev1 "github.com/k3s-io/cluster-api-k3s/controlplane/api/v1beta2"
-	k3s "github.com/k3s-io/cluster-api-k3s/pkg/k3s"
 )
-
-// reconcileMachineUpToDateCondition sets the UpToDate condition on control plane Machines.
-// NOTE: Core Cluster API computes the UpToDate condition only for worker Machines; for control plane Machines,
-// it is the responsibility of the control plane provider.
-func reconcileMachineUpToDateCondition(controlPlane *k3s.ControlPlane) {
-	for _, machine := range controlPlane.Machines {
-		reasons := controlPlane.MachineNotUpToDateReasons(machine)
-		if len(reasons) == 0 {
-			conditions.Set(machine, metav1.Condition{
-				Type:   clusterv1.MachineUpToDateCondition,
-				Status: metav1.ConditionTrue,
-				Reason: clusterv1.MachineUpToDateReason,
-			})
-			continue
-		}
-
-		// Note: setRollingOutCondition makes assumptions on the format/content of this message.
-		messages := make([]string, 0, len(reasons))
-		for _, reason := range reasons {
-			messages = append(messages, fmt.Sprintf("* %s", reason))
-		}
-		conditions.Set(machine, metav1.Condition{
-			Type:    clusterv1.MachineUpToDateCondition,
-			Status:  metav1.ConditionFalse,
-			Reason:  clusterv1.MachineNotUpToDateReason,
-			Message: strings.Join(messages, "\n"),
-		})
-	}
-}
 
 // setV1Beta2Replicas sets the replica counters in status.v1beta2 with the semantic introduced by the Cluster API v1beta2 contract:
 // they are computed from the Ready, Available and UpToDate conditions of the controlled Machines.
