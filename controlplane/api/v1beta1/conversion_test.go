@@ -20,6 +20,8 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/apitesting/fuzzer"
 	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/apimachinery/pkg/util/intstr"
+	"k8s.io/utils/ptr"
 	clusterv1 "sigs.k8s.io/cluster-api/api/core/v1beta2"
 	utilconversion "sigs.k8s.io/cluster-api/util/conversion"
 
@@ -56,4 +58,25 @@ func TestConversionPreservesMachineTemplateTaints(t *testing.T) {
 	roundTripped := &bootstrapv1beta2.KThreesControlPlane{}
 	g.Expect(spoke.ConvertTo(roundTripped)).To(Succeed())
 	g.Expect(roundTripped.Spec.MachineTemplate.Spec.Taints).To(Equal(taints))
+}
+
+func TestRolloutStrategyConversionRoundTrip(t *testing.T) {
+	in := &KThreesControlPlane{
+		Spec: KThreesControlPlaneSpec{
+			RolloutStrategy: &RolloutStrategy{
+				Type: RollingUpdateStrategyType,
+				RollingUpdate: &RollingUpdate{
+					MaxSurge: ptr.To(intstr.FromInt32(0)),
+				},
+			},
+		},
+	}
+	hub := &bootstrapv1beta2.KThreesControlPlane{}
+	g := NewWithT(t)
+	g.Expect(in.ConvertTo(hub)).To(Succeed())
+	g.Expect(hub.Spec.RolloutStrategy.RollingUpdate.MaxSurge.IntValue()).To(Equal(0))
+
+	out := &KThreesControlPlane{}
+	g.Expect(out.ConvertFrom(hub)).To(Succeed())
+	g.Expect(out.Spec.RolloutStrategy.RollingUpdate.MaxSurge.IntValue()).To(Equal(0))
 }

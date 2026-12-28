@@ -46,10 +46,15 @@ linters:
             - github.com/blang/semver/v4
             - github.com/pkg/errors
             - github.com/davecgh/go-spew/spew
+            - github.com/evanphx/json-patch/v5
+            - github.com/google/go-cmp
+            - github.com/prometheus/client_golang
+            - github.com/spf13/pflag
             - k8s.io/api
             - k8s.io/apimachinery/pkg
             - k8s.io/apiserver
             - k8s.io/client-go
+            - k8s.io/component-base
             - k8s.io/klog/v2
             - k8s.io/utils/ptr
             - github.com/onsi/ginkgo
